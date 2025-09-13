@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Banking App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Custom animation for the floating action button */
+        @keyframes pulse-glow {
+          0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7);
+          }
+          50% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 12px rgba(14, 165, 233, 0);
+          }
+        }
+        .pulse-glow-animation {
+          animation: pulse-glow 2.5s infinite;
+        }
+
+        /* Transition for slide-up panels */
+        #cashflow-view, #whatif-view, #goal-view, #car-goal-view, #copilot-view {
+            transition: transform 0.5s ease-in-out;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* General transition for interactive elements */
+        button, .scenario-btn, .cursor-pointer {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-200 flex items-center justify-center min-h-screen">
+
+    <!-- Phone Frame -->
+    <div class="w-[375px] h-[812px] bg-white rounded-[40px] shadow-2xl border-8 border-gray-900 overflow-hidden flex flex-col relative">
+
+        <!-- Top Status Bar -->
+        <div class="flex justify-between items-center px-5 h-[30px] bg-slate-50 text-gray-500 text-sm font-medium">
+            <span>5:26 PM</span>
+            <span>100% &#9679;</span>
+        </div>
+
+        <!-- Header -->
+        <div class="flex justify-between items-center p-5 bg-slate-50 border-b border-slate-100">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600 cursor-pointer hover:text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <div class="text-xl font-bold text-gray-800">MyBank</div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-600 cursor-pointer hover:text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="flex-grow p-5 pb-24 overflow-y-auto bg-slate-50">
+
+            <!-- Account Balance Card -->
+            <div class="bg-gradient-to-br from-sky-500 to-indigo-600 text-white rounded-2xl shadow-lg p-5 mb-3">
+                <div class="flex justify-between items-center">
+                    <p class="text-lg font-medium">Checking Account</p>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 6v-1h4v1M7 7h1v1H7V7zm0 0H6v-1h1v1zm0 0v-1" />
+                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                    </svg>
+                </div>
+                <div class="mt-2">
+                    <p class="text-3xl font-extrabold">DKK 92,590<span class="text-xl font-semibold">.50</span></p>
+                    <p class="text-sm font-light opacity-80 mt-1">Available Balance</p>
+                </div>
+            </div>
+
+            <!-- My Financial Co-pilot Card -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-5 mb-3">
+                <h2 class="text-lg font-semibold mb-4 text-gray-800">My Financial Co-pilot</h2>
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                         </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-700 mb-3">
+                            You're halfway through the month and have used <span class="font-bold">40%</span> of your discretionary budget. You're pacing ahead of schedule – <span class="font-semibold text-sky-600">great job!</span> Maybe now is a good time to move that extra <span class="font-bold text-sky-600">DKK 500</span> to your 'Vacation' goal?
+                        </p>
+                        <button class="bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 text-sm">
+                            Move DKK 500 to Vacation
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tip of the day from your Co-pilot -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-5 mb-3">
+                <h2 class="text-lg font-semibold mb-4 text-gray-800">Tip of the day from your Co-pilot</h2>
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-700 mb-3">
+                            Did you know you could pay off your high-interest credit card <span class="font-bold text-sky-600">18 months sooner</span> and save <span class="font-bold text-sky-600">DKK 8,400</span> in interest by applying an extra <span class="font-bold text-sky-600">DKK 500/month</span>? We can automate this 'Debt Avalanche' payment for you.
+                        </p>
+                        <button class="bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 text-sm">
+                            Want to see a simulation?
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Finances Card -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-5 mb-3">
+                <h2 class="text-lg font-semibold mb-4 text-gray-800">My Finances</h2>
+                <div class="grid grid-cols-3 gap-3">
+                    <button id="cashflow-btn" class="flex flex-col items-center justify-center text-center p-2 rounded-xl bg-slate-50 hover:bg-slate-100 hover:scale-105 h-24">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 8v8m-4-5v5m-4-2v2M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" /></svg>
+                        <span class="text-xs mt-2 font-medium text-gray-700 leading-tight">My Cash Flow Health</span>
+                    </button>
+                    <button id="whatif-btn" class="flex flex-col items-center justify-center text-center p-2 rounded-xl bg-slate-50 hover:bg-slate-100 hover:scale-105 h-24">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                        <span class="text-xs mt-2 font-medium text-gray-700 leading-tight">What-If Scenarios</span>
+                    </button>
+                    <button id="goal-btn" class="flex flex-col items-center justify-center text-center p-2 rounded-xl bg-slate-50 hover:bg-slate-100 hover:scale-105 h-24">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="12" cy="12" r="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <span class="text-xs mt-2 font-medium text-gray-700 leading-tight">Goal-Based Savings Plans</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Floating Action Button for AI Insights -->
+        <button id="copilot-fab" class="absolute bottom-[80px] right-6 w-14 h-14 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-xl hover:shadow-2xl hover:scale-105 z-10 pulse-glow-animation">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
+        </button>
+
+        <!-- Bottom Navigation Bar -->
+        <div class="flex justify-around items-center h-[60px] bg-white border-t border-slate-200 shadow-lg">
+            <div class="flex flex-col items-center text-center text-xs font-medium text-sky-600 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                Home
+            </div>
+            <div class="flex flex-col items-center text-center text-xs font-medium text-gray-500 hover:text-sky-600 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                Accounts
+            </div>
+            <div class="flex flex-col items-center text-center text-xs font-medium text-gray-500 hover:text-sky-600 cursor-pointer">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+                Transactions
+            </div>
+            <div class="flex flex-col items-center text-center text-xs font-medium text-gray-500 hover:text-sky-600 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Profile
+            </div>
+        </div>
+
+        <!-- All Modal Views -->
+        <div id="cashflow-view" class="absolute inset-0 w-full h-full bg-white z-40 hidden flex-col transform translate-y-full">
+            <div class="flex items-center justify-between p-5 bg-white border-b border-slate-200">
+                <h2 class="text-xl font-bold text-sky-600">Cash Flow Health</h2>
+                <button id="close-cashflow" class="text-gray-500 hover:text-gray-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+            </div>
+            <div class="flex-grow p-5 flex flex-col space-y-4">
+                <p class="text-lg font-semibold text-gray-800 text-center">Your cash flow is <span class="text-green-500">well balanced</span>.</p>
+                <div class="bg-slate-50 border border-slate-200 p-3 rounded-lg text-sm" role="alert">
+                    <p class="font-bold text-gray-800">Recommendation</p>
+                    <p class="text-gray-700">Your restaurant spending has increased. To maintain a strong financial safety net, consider monitoring this category.</p>
+                </div>
+                <div class="pt-2 pb-4">
+                    <label for="cashflow-query" class="block text-base font-medium text-gray-700 mb-2 text-center">What would you like to know?</label>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="cashflow-query" class="w-full p-4 text-lg rounded-lg bg-slate-100 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Ask a question..."><button class="p-4 rounded-lg bg-sky-600 text-white hover:bg-sky-700 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg></button>
+                    </div>
+                </div>
+                <div class="flex-grow relative"><canvas id="cashFlowChart"></canvas></div>
+            </div>
+        </div>
+        <div id="whatif-view" class="absolute inset-0 w-full h-full bg-white z-40 hidden flex-col transform translate-y-full">
+            <div class="flex items-center justify-between p-5 bg-white border-b border-slate-200"><h2 class="text-xl font-bold text-sky-600">What-if Scenarios</h2><button id="close-whatif" class="text-gray-500 hover:text-gray-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button></div>
+            <div class="flex-grow p-5 overflow-y-auto flex flex-col">
+                <p class="text-gray-700 mb-6 text-center">Let's model the impact of different life events on your finances. Choose a scenario below or create your own.</p>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg><span class="font-medium text-gray-700 text-sm">Job change</span></button>
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 7l0 5" /><path stroke-linecap="round" stroke-linejoin="round" d="M10 10l2 2 2-2" /></svg><span class="font-medium text-gray-700 text-sm">Mortgage rate rise</span></button>
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg><span class="font-medium text-gray-700 text-sm">Salary increase</span></button>
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2 transform -rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg><span class="font-medium text-gray-700 text-sm">Vacation trip</span></button>
+                </div>
+                <div class="mt-4"><label for="custom-scenario" class="block text-lg font-medium text-gray-800 mb-3 text-center">Or create your own scenario</label><div class="flex items-center gap-2"><input type="text" id="custom-scenario" class="w-full p-5 text-lg rounded-lg bg-slate-100 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="e.g., buying a new car"><button class="p-5 rounded-lg bg-sky-600 text-white hover:bg-sky-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg></button></div></div>
+            </div>
+        </div>
+        <div id="goal-view" class="absolute inset-0 w-full h-full bg-white z-40 hidden flex-col transform translate-y-full">
+            <div class="flex items-center justify-between p-5 bg-white border-b border-slate-200"><h2 class="text-xl font-bold text-sky-600">Goal-Based Savings</h2><button id="close-goal" class="text-gray-500 hover:text-gray-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button></div>
+            <div class="flex-grow p-5 overflow-y-auto flex flex-col">
+                <p class="text-gray-700 mb-6 text-center">Let's design a plan to help you reach your life goals. We thought the following might be of interest to you or create a custom goal below.</p>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <button id="car-goal-btn" class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375c-.621 0-1.125-.504-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125V14.25m-17.25 4.5h10.5a2.25 2.25 0 002.25-2.25V10.5a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 10.5v6a2.25 2.25 0 002.25 2.25z" /><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 14.25h15" /></svg><span class="font-medium text-gray-700 text-sm">Buying a Car</span></button>
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg><span class="font-medium text-gray-700 text-sm">Buying a Home</span></button>
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg><span class="font-medium text-gray-700 text-sm">Vacation Trip</span></button>
+                    <button class="flex flex-col items-center justify-center text-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 h-28"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-sky-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg><span class="font-medium text-gray-700 text-sm">Wedding</span></button>
+                </div>
+                <div class="mt-auto pt-6 border-t border-slate-200 space-y-4"><label class="block text-lg font-medium text-gray-800 text-center">Or Create Your Own Goal</label><input type="text" class="w-full p-4 text-base rounded-lg bg-slate-100 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Describe your goal (e.g., New Laptop)"><input type="number" class="w-full p-4 text-base rounded-lg bg-slate-100 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Savings needed (DKK)"><input type="text" class="w-full p-4 text-base rounded-lg bg-slate-100 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Target timeline (e.g., 12 months)"><button class="w-full p-4 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700">Create Plan</button></div>
+            </div>
+        </div>
+        <div id="car-goal-view" class="absolute inset-0 w-full h-full bg-white z-50 hidden flex-col transform translate-y-full">
+            <div class="flex items-center justify-between p-5 bg-white border-b border-slate-200"><h2 class="text-xl font-bold text-sky-600">Savings Plan: Buy a Car</h2><button id="close-car-goal" class="text-gray-500 hover:text-gray-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button></div>
+            <div class="flex-grow p-5 overflow-y-auto flex flex-col space-y-4">
+                <div><label for="car-price" class="block text-sm font-medium text-gray-700">Price of the car</label><div class="flex items-center gap-4"><input id="car-price" type="range" min="40000" max="600000" value="225000" step="1000" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"><span id="car-price-value" class="font-semibold text-sky-600 w-24 text-right">DKK 225,000</span></div></div>
+                <div><label for="car-timeline" class="block text-sm font-medium text-gray-700">Target timeline</label><div class="flex items-center gap-4"><input id="car-timeline" type="range" min="6" max="60" value="12" step="1" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"><span id="car-timeline-value" class="font-semibold text-sky-600 w-24 text-right">12 months</span></div></div>
+                <div class="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg text-sm" role="alert"><p class="font-bold">Recommendation</p><p>Based on your income and expense patterns, this plan is realistic but has some risks. To make it more likely to succeed, we recommend reducing your restaurant expenses by 20% monthly.</p></div>
+                <div class="flex-grow relative pt-4"><canvas id="carSavingsChart"></canvas></div>
+            </div>
+        </div>
+        <div id="copilot-view" class="absolute inset-0 w-full h-full bg-slate-50 z-30 hidden flex-col transform translate-y-full">
+            <div class="flex items-center justify-between p-5 bg-slate-50 border-b border-slate-200 flex-shrink-0"><h2 class="text-xl font-bold text-sky-600">Financial Co-pilot</h2><button id="close-copilot" class="text-gray-500 hover:text-gray-700"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button></div>
+            <div class="flex-grow p-4 overflow-y-auto space-y-4">
+                <!-- User Message -->
+                <div class="flex justify-end">
+                    <div class="bg-sky-600 text-white p-3 rounded-2xl rounded-br-none max-w-[85%]">
+                       <p class="text-sm">What if I want to buy a house for DKK 5,000,000 in Copenhagen in 5 years?</p>
+                    </div>
+                </div>
+                <!-- AI Response -->
+                <div class="flex justify-start">
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl rounded-bl-none max-w-[90%]">
+                        <p class="text-sm text-gray-800">Based on your current savings rate of DKK 8,000/month, you'll reach your 20% down payment goal in 7 years. To get there in 5, you'll need to increase your savings by DKK 3,500/month. Here are three 'opportunities' from your spending that could get you there.</p>
+                        <div class="space-y-2 mt-4">
+                            <button class="w-full text-left bg-slate-50 p-3 rounded-lg border border-slate-200 hover:bg-slate-100"><p class="font-semibold text-sky-600">Restaurants & Cafes</p><p class="text-xs text-gray-600">Reduce spending by 30% to save ~DKK 560/month.</p></button>
+                            <button class="w-full text-left bg-slate-50 p-3 rounded-lg border border-slate-200 hover:bg-slate-100"><p class="font-semibold text-sky-600">Unused Subscriptions</p><p class="text-xs text-gray-600">We found 4 services you rarely use, saving DKK 250/month.</p></button>
+                            <button class="w-full text-left bg-slate-50 p-3 rounded-lg border border-slate-200 hover:bg-slate-100"><p class="font-semibold text-sky-600">Grocery Budget</p><p class="text-xs text-gray-600">Switching some brands could save up to DKK 600/month.</p></button>
+                        </div>
+                         <p class="text-sm text-gray-500 mt-3">Want to explore one of these in more detail?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200"><div class="flex items-center gap-2"><input type="text" class="w-full p-4 text-base rounded-full bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Ask your Co-pilot..."><button class="p-4 rounded-full bg-sky-600 text-white hover:bg-sky-700 flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg></button></div></div>
+        </div>
+        <div id="alert-modal" class="modal-overlay absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center p-8 z-60 opacity-0 pointer-events-none">
+            <div class="modal-content bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm text-center transform scale-95">
+                <div id="modal-icon" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"></div>
+                <h3 id="modal-title" class="text-lg font-bold text-gray-800 mb-2"></h3>
+                <p id="modal-message" class="text-sm text-gray-600 mb-6"></p>
+                <button id="modal-close-btn" class="w-full bg-sky-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-sky-700">Got it</button>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const copilotFab = document.getElementById('copilot-fab');
+        const copilotView = document.getElementById('copilot-view');
+        const closeCopilotBtn = document.getElementById('close-copilot');
+        const cashflowBtn = document.getElementById('cashflow-btn');
+        const cashflowView = document.getElementById('cashflow-view');
+        const closeCashflowBtn = document.getElementById('close-cashflow');
+        const whatifBtn = document.getElementById('whatif-btn');
+        const whatifView = document.getElementById('whatif-view');
+        const closeWhatifBtn = document.getElementById('close-whatif');
+        const goalBtn = document.getElementById('goal-btn');
+        const goalView = document.getElementById('goal-view');
+        const closeGoalBtn = document.getElementById('close-goal');
+        const carGoalBtn = document.getElementById('car-goal-btn');
+        const carGoalView = document.getElementById('car-goal-view');
+        const closeCarGoalBtn = document.getElementById('close-car-goal');
+        const carPriceSlider = document.getElementById('car-price');
+        const carPriceValue = document.getElementById('car-price-value');
+        const carTimelineSlider = document.getElementById('car-timeline');
+        const carTimelineValue = document.getElementById('car-timeline-value');
+
+        let cashFlowChartInstance, carSavingsChartInstance;
+
+        function setupPanel(button, view, closeButton, onOpen) {
+            if (button) button.addEventListener('click', () => {
+                view.classList.remove('hidden', 'translate-y-full');
+                view.classList.add('flex');
+                if (onOpen) onOpen();
+            });
+            if (closeButton) closeButton.addEventListener('click', () => {
+                view.classList.add('translate-y-full');
+                setTimeout(() => { view.classList.add('hidden'); view.classList.remove('flex'); }, 500);
+            });
+        }
+
+        setupPanel(copilotFab, copilotView, closeCopilotBtn);
+        setupPanel(cashflowBtn, cashflowView, closeCashflowBtn, renderCashFlowChart);
+        setupPanel(whatifBtn, whatifView, closeWhatifBtn);
+        setupPanel(goalBtn, goalView, closeGoalBtn);
+        setupPanel(carGoalBtn, carGoalView, closeCarGoalBtn, renderCarSavingsChart);
+
+        const modal = {
+            overlay: document.getElementById('alert-modal'), content: document.querySelector('.modal-content'),
+            icon: document.getElementById('modal-icon'), title: document.getElementById('modal-title'),
+            message: document.getElementById('modal-message'), closeBtn: document.getElementById('modal-close-btn')
+        };
+
+        function showAlert(title, message, icon, iconBgColor) {
+            modal.title.textContent = title;
+            modal.message.textContent = message;
+            modal.icon.innerHTML = icon;
+            modal.icon.className = `w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${iconBgColor}`;
+            modal.overlay.classList.remove('opacity-0', 'pointer-events-none');
+            modal.content.classList.remove('scale-95');
+        }
+
+        modal.closeBtn.addEventListener('click', () => {
+            modal.overlay.classList.add('opacity-0', 'pointer-events-none');
+            modal.content.classList.add('scale-95');
+        });
+
+
+        document.querySelectorAll('.scenario-btn').forEach(btn => btn.addEventListener('click', () => {
+            const scenario = btn.dataset.scenario;
+            if (scenario === 'job') showAlert('"New Job" Scenario', 'This simulation would allow you to input a new salary and see its long-term impact on your savings goals and cash flow forecast.', `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>`, 'bg-sky-100');
+            else if (scenario === 'home') showAlert('"Buy Home" Scenario', 'Model the financial impact of a down payment, mortgage, and property taxes to see how home ownership affects your financial future.', `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>`, 'bg-sky-100');
+        }));
+
+        function renderCashFlowChart() {
+            const ctx = document.getElementById('cashFlowChart').getContext('2d');
+            if (cashFlowChartInstance) cashFlowChartInstance.destroy();
+            cashFlowChartInstance = new Chart(ctx, { type: 'bar', data: { labels: ['July', 'August', 'September'], datasets: [{ label: 'Income', data: [15750, 15750, 15750], backgroundColor: 'rgba(56, 189, 248, 0.6)', borderColor: 'rgba(14, 165, 233, 1)', borderWidth: 1, borderRadius: 4 }, { label: 'Restaurants', data: [900, 1350, 1875], backgroundColor: 'rgba(239, 68, 68, 0.6)', borderColor: 'rgba(220, 38, 38, 1)', borderWidth: 1, borderRadius: 4 }, { label: 'Other Expenses', data: [5625, 5775, 5925], backgroundColor: 'rgba(209, 213, 219, 0.6)', borderColor: 'rgba(107, 114, 128, 1)', borderWidth: 1, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Income vs. Expenses (Last 3 Months)', font: { size: 16, family: 'Inter', weight: '600' }, color: '#374151', padding: { bottom: 16 } }, legend: { position: 'bottom', labels: { font: { family: 'Inter' } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${new Intl.NumberFormat('dk-DK', { style: 'currency', currency: 'DKK' }).format(c.parsed.y)}` } } }, scales: { y: { beginAtZero: true, ticks: { callback: v => `DKK ${v}`, font: { family: 'Inter' }, color: '#6b7280' } }, x: { ticks: { font: { family: 'Inter' }, color: '#6b7280' } } } } });
+        }
+
+        function renderCarSavingsChart() {
+            if (!carPriceSlider) return;
+            const price = parseInt(carPriceSlider.value), timeline = parseInt(carTimelineSlider.value);
+            carPriceValue.textContent = `DKK ${price.toLocaleString('dk-DK')}`;
+            carTimelineValue.textContent = `${timeline} months`;
+            const labels = Array.from({ length: timeline + 1 }, (_, i) => `M ${i}`);
+            const targetData = labels.map((_, i) => (price / timeline) * i);
+            const projectionData = labels.map((_, i) => (price / timeline) * 0.95 * i);
+            const recommendedProjectionData = labels.map((_, i) => (price / timeline) * 1.02 * i);
+
+            const ctx = document.getElementById('carSavingsChart').getContext('2d');
+            if (carSavingsChartInstance) carSavingsChartInstance.destroy();
+            carSavingsChartInstance = new Chart(ctx, { type: 'line', data: { labels, datasets: [{ label: 'Target Savings', data: targetData, borderColor: 'rgba(14, 165, 233, 1)', borderWidth: 2, pointRadius: 0, tension: 0.1 }, { label: 'Projected (Current)', data: projectionData, borderColor: 'rgba(239, 68, 68, 1)', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, tension: 0.1 }, { label: 'Projected (Recommended)', data: recommendedProjectionData, borderColor: 'rgba(34, 197, 94, 1)', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, tension: 0.1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Savings Projection', font: { size: 16, weight: '600' } }, legend: { position: 'bottom' }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${new Intl.NumberFormat('dk-DK', { style: 'currency', currency: 'DKK' }).format(c.parsed.y)}` } } }, scales: { y: { beginAtZero: true, ticks: { callback: v => `DKK ${v / 1000}k` } } } } });
+        }
+
+        if(carPriceSlider) carPriceSlider.addEventListener('input', renderCarSavingsChart);
+        if(carTimelineSlider) carTimelineSlider.addEventListener('input', renderCarSavingsChart);
+    });
+</script>
+
+</body>
+</html>
